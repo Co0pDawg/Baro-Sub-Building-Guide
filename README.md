@@ -14,6 +14,8 @@ The split of work that holds up best:
 - **You** play-test in game, decide what the sub should do, and approve anything public.
 - **Neither** trusts a change until both the checks and the play-test pass.
 
+Looking for ideas? Go to [Additions to ask your agent for](#additions-to-ask-your-agent-for).
+
 Terms used below:
 
 - **Prefab:** an item's definition in the game's or a mod's XML; a placed item in a sub is an instance of it.
@@ -117,6 +119,73 @@ Bots don't see your sub; they follow its waypoints and the containers' and rooms
 | Bots idle in the wrong room. | Idle bots pick a room weighted by width and nearness, then sit in a free item tagged `chair` there. You can't make bots prefer a room on a sub. AI mods can add more (napping in beds, for one). | Set `AvoidStaying` on rooms they shouldn't idle in. They still pass through and work there. |
 | Bots put items in odd places. | Bots score containers: one whose `ContainableRestrictions` matches the item scores 10, a primary preferred container 5, a secondary 2, then weighted by distance. An oxygen tank's preferred containers include anything tagged `deepdiving`, so suits with storage slots collect spare tanks. | Set `ContainableRestrictions` on the container you want them to use. A container with restrictions refuses bots any item that doesn't match. |
 | A modded oxygen refiller does nothing. | Refill links form two ways: the refiller links to items its `LinkWithOtherVentsIdOrTag` names, and an oxygen source links to items carrying a tag its own list names (an intake vent looks for `vent` and `oxygentankrefiller`). A modded refiller that drops that tag and names only `oxygengenerator` stays unlinked on a sub with an intake vent. | Name every source in the refiller's list, such as `oxygengenerator,intakevent`, or keep the tag. |
+
+## Additions to ask your agent for
+
+These are features and fixes from subs I've modified, a few of which came with the original sub: [DA(V) Knuckle Sandwich](https://steamcommunity.com/sharedfiles/filedetails/?id=3855047566), [The Plague Rat](https://github.com/Co0pDawg/Baro-The-Plague-Rat) and [Gladius](https://github.com/Co0pDawg/Baro-Gladius). Most fit any sub. Pick one, tell the agent which rooms and devices it applies to, and add them one at a time so each gets its own play-test. None of them needs Lua.
+
+Numbers such as 95% or 2 s worked on those subs. Treat them as starting points. Most of the Knuckle Sandwich features have been played in single player, the Gladius fixes haven't been tested in game yet, and nothing here has been tested in multiplayer.
+
+**Start with the quick fixes.** They are small, and older subs often need them.
+
+| Ask for | What you get | Tell the agent |
+| --- | --- | --- |
+| Guns that recharge | Weapon supercapacitors that fill up by themselves. | Some subs ship with their `RechargeSpeed` at 0, so they stay empty until someone turns them up. |
+| Relays sized to their load | Guns, engines or machines no longer starved of power. | A relay passes 1,000 kW by default. Add up what is behind each one and set `MaxPower` to fit. |
+| Doors that ignore corpses | A body no longer holds an automatic door open. | Set `IgnoreDead` on the door motion sensors. |
+| Ballast pipe valves | A valve in each ballast tank that stops its pump, and optionally a pipe weak point that can leak and be repaired. | Link them to the ballast pump the way vanilla subs do. Leave the bilge pump alone. |
+| Tidy circuit boxes | Loose logic parts packed into labelled, unlocked boxes. | Nothing may behave differently. Leave relays that carry power outside, and reroute the wires afterwards. |
+
+**Bridge and controls**
+
+| Ask for | What you get | Tell the agent |
+| --- | --- | --- |
+| A status display | One text display that shows the most urgent problem: flooding, low fuel, docked, reactor off or an overvolted system. Otherwise it shows reactor output. | Give it a fixed order of priority. Count a room as flooding from about 30% water, and leave out the ballast and airlock. Wifi components save running wires across the sub. |
+| A reactor output gauge | A row of lights from green to red, one per MW. | Match the number of lights to your reactor's maximum output, and pick a lamp that is clearly visible when lit. |
+| Exterior cameras | A view outside the hull from the bridge. | Check that no camera sees inside through a gap in the hull. |
+| An outer lights switch | One switch for every hull light. | Say whether turret searchlights are included. |
+| Depth charges from the helm | Buttons on the navigation terminal that fire each tube. | Keep the local buttons by the tubes working. |
+| One-gunner mode | A switch that lets one gunner cycle through every turret from one seat. | Cut only the periscope of the turret being aimed, so bots and crew can still use the others. Go back to the main gun when the seat has been empty for 2 s. |
+
+**Power**
+
+| Ask for | What you get | Tell the agent |
+| --- | --- | --- |
+| Shore power | Docked at an outpost, the sub runs on the outpost's power while your reactor idles. | The reactor must take the load back if the outpost can't keep up, then keep it until you undock, or the two switch back and forth. Leave the reactor on and fueled. Hand the load over gradually if the sub browns out on docking. |
+| Automatic backup batteries | Batteries that switch on when the reactor stops or breaks. | A broken reactor sends no signal at all, not "0", so the circuit must handle silence. Remove any manual button the new logic would override. |
+| Stealth running | One switch that caps engine thrust, turns off the outer lights, turns the inside lights red and runs the sub on battery. | Let the reactor take over again at about 20% charge. It doesn't make active sonar quiet. |
+
+**Doors and airlock**
+
+| Ask for | What you get | Tell the agent |
+| --- | --- | --- |
+| Water-aware automatic doors | Doors that open for people and pets, never for monsters, and close when water reaches them. | Put a water detector on each side and count a side as wet until 2 s after it dries, or sloshing makes the door flap. Keep the buttons working when a side is wet. |
+| A hold-shut button | Press an automatic door's button to keep it shut, and press again to go back to automatic. | End the hold after about 30 s, and as soon as either side gets wet. |
+| An automatic airlock | It fills, opens, closes and drains by itself, with a warning light. | Never let the inner and outer doors open together while undocked. Cover docking, a broken pump and someone turning back halfway, and add a button to open it early. |
+| A bottom hatch | Swim down to leave and up to come in, with a docking hatch below. | Update the bots' waypoints through it, and make sure bots outside can get back in. |
+
+**Crew and bots**
+
+| Ask for | What you get | Tell the agent |
+| --- | --- | --- |
+| Idle bots out of the way | Bots stop loitering on the bridge, in the gunnery or in the medbay. | Set `AvoidStaying` on those rooms. Bots still go there when ordered. |
+| Better bot routes | Bots walk across platforms instead of taking the ladders, and stop getting stuck. | Check the waypoint links at every door, platform and stair. |
+| Oxygen tanks on the shelves | Bots put spare tanks where you want them, not in your suits. | Set `ContainableRestrictions` on the shelf and on the suit storage. |
+| More suit storage | Extra diving suit lockers, oxygen shelves or an exosuit platform. | Lockers from a mod make that mod a requirement, so list it on your Workshop page. Check the oxygen refill links. |
+
+**How to ask.** Say what you want to happen, when it should stop, and what must keep working. The agent works out the circuit. For example:
+
+```text
+Add shore power to my sub. When the top hatch is docked at an outpost and a switch on
+the bridge is on, run the sub on the outpost's power and let the reactor idle. If the
+outpost can't keep up, give the load back to the reactor and leave it there until I
+undock or flip the switch. Show the state on a small display by the switch.
+
+Before building it, tell me what you'll add and where, what could go wrong, and what
+I need to test in game. Put the logic in one labelled circuit box.
+```
+
+Not sure what your sub needs? Ask: "Check my sub against this list, tell me which of these it already has, and suggest the three that would help most."
 
 ## Verification the agent builds and runs
 
