@@ -122,9 +122,9 @@ Bots don't see your sub; they follow its waypoints and the containers' and rooms
 
 ## Additions to ask your agent for
 
-These are features and fixes from subs I've modified, a few of which came with the original sub: [DA(V) Knuckle Sandwich](https://steamcommunity.com/sharedfiles/filedetails/?id=3855047566), [The Plague Rat](https://github.com/Co0pDawg/Baro-The-Plague-Rat) and [Gladius](https://github.com/Co0pDawg/Baro-Gladius). The first is based on a Home & Harbor sub by FakeFish and Undertow Games, the other two on subs by Doge the biologist. Most fit any sub. Pick one, tell the agent which rooms and devices it applies to, and add them one at a time so each gets its own play-test. None of them needs Lua.
+These are features and fixes from subs I've modified, a few of which came with the original sub: [DA(V) Knuckle Sandwich](https://steamcommunity.com/sharedfiles/filedetails/?id=3855047566), [The Plague Rat](https://github.com/Co0pDawg/Baro-The-Plague-Rat), [Gladius](https://github.com/Co0pDawg/Baro-Gladius) and [R-278 Dugang](https://github.com/Co0pDawg/Baro-R-278-Dugang). The first is based on a Home & Harbor sub by FakeFish and Undertow Games, the next two on subs by Doge the biologist, and the last on [R-278 «Dugong»](https://steamcommunity.com/sharedfiles/filedetails/?id=2783973083) by [its author](https://steamcommunity.com/profiles/76561198107776004). Most fit any sub. Pick one, tell the agent which rooms and devices it applies to, and add them one at a time so each gets its own play-test. None of them needs Lua.
 
-Numbers such as 95% or 2 s worked on those subs. Treat them as starting points. Most of the Knuckle Sandwich features have been played in single player, the Gladius fixes haven't been tested in game yet, and nothing here has been tested in multiplayer.
+Numbers such as 95% or 2 s worked on those subs. Treat them as starting points. Most of the Knuckle Sandwich features have been played in single player, the Gladius and Dugang changes haven't been tested in game yet, and nothing here has been tested in multiplayer.
 
 **Start with the quick fixes.** They are small, and older subs often need them.
 
@@ -145,12 +145,16 @@ Numbers such as 95% or 2 s worked on those subs. Treat them as starting points. 
 | Exterior cameras | A view outside the hull from the bridge. | Check that no camera sees inside through a gap in the hull. |
 | An outer lights switch | One switch for every hull light. | Say whether turret searchlights are included. |
 | Depth charges from the helm | Buttons on the navigation terminal that fire each tube. | Keep the local buttons by the tubes working. |
+| Flood, pressure and fire alarms | Sirens or lights that warn the whole crew. | Cover every room, and have the agent list which rooms each alarm watches. The Dugang's flood alarm had missed the medbay. |
+| Typed commands | A terminal that takes commands such as `Reset airlock`. | Show the list of commands on the terminal. If a command and a switch set the same thing, decide which one wins. |
 | One-gunner mode | A switch that lets one gunner cycle through every turret from one seat. | Cut only the periscope of the turret being aimed, so bots and crew can still use the others. Go back to the main gun when the seat has been empty for 2 s. |
+| A battle stations lever | One lever that raises the guns' charge rate, for example from 40% to 100%. | Test switching it off too: the charge rate must go back down. |
 
 **Power**
 
 | Ask for | What you get | Tell the agent |
 | --- | --- | --- |
+| Automatic reactor control | A reactor that follows the sub's load by itself. | Set the turbine from the load, and the fission rate from the turbine and the fuel loaded. Simulate it with one rod and with several: simple on/off control overheats with more fuel. |
 | Shore power | Docked at an outpost, the sub runs on the outpost's power while your reactor idles. | The reactor must take the load back if the outpost can't keep up, then keep it until you undock, or the two switch back and forth. Leave the reactor on and fueled. Hand the load over gradually if the sub browns out on docking. |
 | Automatic backup batteries | Batteries that switch on when the reactor stops or breaks. | A broken reactor sends no signal at all, not "0", so the circuit must handle silence. Remove any manual button the new logic would override. |
 | Stealth running | One switch that caps engine thrust, turns off the outer lights, turns the inside lights red and runs the sub on battery. | Let the reactor take over again at about 20% charge. It doesn't make active sonar quiet. |
@@ -162,6 +166,8 @@ Numbers such as 95% or 2 s worked on those subs. Treat them as starting points. 
 | Water-aware automatic doors | Doors that open for people and pets, never for monsters, and close when water reaches them. | Put a water detector on each side and count a side as wet until 2 s after it dries, or sloshing makes the door flap. Keep the buttons working when a side is wet. |
 | A hold-shut button | Press an automatic door's button to keep it shut, and press again to go back to automatic. | End the hold after about 30 s, and as soon as either side gets wet. |
 | An automatic airlock | It fills, opens, closes and drains by itself, with a warning light. | Never let the inner and outer doors open together while undocked. Cover docking, a broken pump and someone turning back halfway, and add a button to open it early. |
+| Airlock reset and emergency mode | A way out when the airlock is stuck or its pump breaks. | A reset must set every part to a known state, not toggle it, or it breaks a working airlock. In emergency mode the two doors always do the opposite of each other. |
+| A hatch that closes before undocking | Press undock and the hatch shuts before the port lets go. | Send the close signal the moment undock is pressed, and delay the port's release by about half a second. |
 | A bottom hatch | Swim down to leave and up to come in, with a docking hatch below. | Update the bots' waypoints through it, and make sure bots outside can get back in. |
 
 **Crew and bots**
