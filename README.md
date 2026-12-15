@@ -73,6 +73,26 @@ The game loads a sub that breaks these rules without a visible error (at most a 
 | An instance's saved property overrides its prefab whenever that property is saved with the item. | A mod update to a placed item's setting never reaches subs that already have it (see the campaign section). |
 | Hiding a wire only stops it being drawn. | Hidden wires still count toward pin limits and still carry signals and power. |
 
+## Route wires along the sub's channels
+
+An agent tends to draw each new wire as a straight line between its two ends. That works, but it leaves diagonals fanning across rooms, and the sub becomes hard to read in the editor. Most well-built subs run their wires along shared rows and columns: the **wire channels**. Make new wires follow them.
+
+A wire's path is the `nodes` attribute on its `<Wire>` element: `x;y;x;y;...` in the sub's own coordinates. The connections live elsewhere, in the `<link>` elements on each item's pins, so a wire can be redrawn without changing what it does.
+
+1. **Find the channels.** Collect every exactly horizontal or vertical wire segment of 80 px or more. Leave out the wires you are about to reroute, or their bad paths count as channels.
+2. **Pick the wires to reroute** by shape, not by ID: any wire with a straight run of 100 px or more that is more than 12 px off both axes. Assert the count you expect.
+3. **Route the long ones** with a shortest-path search (Dijkstra) over the channels and their crossings, plus short stubs that join each end to a nearby channel. Make a step off a channel cost about 6 times its length, so a wire leaves one only when it has to.
+4. **Give short wires one corner.** When the ends are within about 300 px (|dx| + |dy|), go straight down or up, then across. The router can send a short wire through the next room to reach a channel.
+5. **Keep both end nodes exactly as they were, in the same order.** The first node belongs to the wire's connection 0, so reversing the path swaps its ends.
+6. **Clean the path:** drop repeated points and middle points on a straight line. Every segment left is horizontal or vertical.
+7. **Make it repeatable.** Sort the channels and break ties the same way every time, so a rebuild gives the same file.
+
+**Check it:** blank the `nodes` of the rerouted wires in the old and new XML (and the root `checkval`, if your build recalculates it). The two must then be identical, and the change graph must show no connection added or removed. Then draw both versions as a picture, or open the sub editor: a path can pass every check and still look wrong.
+
+**When to do it:** after any change that adds wires or moves what they connect to. Packing loose logic into a circuit box is the easy one to miss: the outside wires keep their old paths and gain one long diagonal to the box.
+
+On one sub, 19 wires needed this. Seven had been left diagonal by a circuit-box change and twelve came with the original, including one that looped far outside the hull.
+
 ## Circuit behaviour to know
 
 Most circuit bugs come from timing: which signals arrive every frame and which arrive once. Confirm each of these in the decompiled code for your game version before designing around it.
@@ -108,6 +128,7 @@ None of these ship with the game: ask the agent to build them once as small scri
 | Circuit box order | In every circuit box, components come before wires, and every internal wire's ends exist. |
 | Pin limits | No pin has more wires than its prefab's `maxwires`. |
 | Change graph | A list of every connection added or removed, compared with the change you asked for. Anything extra is a bug. |
+| Wire paths | No wire has a long diagonal run, and a reroute changed only the `nodes` of the wires you meant. |
 | Circuit simulation | The new logic, run frame by frame over each scenario (press, hold, timeout, reset) in many shuffled update orders (40 is a reasonable start), gives the same result every time. |
 | Waypoint routes | Bots' shortest paths between key points (bridge, airlock, reactor) use the route you meant, with no one-way links. |
 | Round trip | The file decompresses, parses and recompresses, and the last saved copy matches what was installed. |
@@ -161,6 +182,8 @@ Paste this into your agent's project instructions, then adjust the paths. The ch
 - Edit only through a small fix(text) module that matches entities by identifier + rect or text, never by ID.
 - After every edit run: integrity, circuit box order, pin limits, change graph, and the circuit simulation for
   anything with logic. Show me the results.
+- Route new and moved wires along the sub's existing wire channels, in right angles, never as long diagonals.
+  A reroute changes only `nodes`: same end nodes, same order, same connections.
 - Check game mechanics in the decompiled code (ILSpy) and cite file:line. Don't trust old guides.
 - List the loaded mods; check their code too when behaviour doesn't match the game's.
 - The game must be closed before you touch the sub or a save. Back up first; write atomically.
@@ -176,6 +199,7 @@ Before you call a change done:
 - [ ] The change was made by a re-runnable fix module
 - [ ] Integrity, circuit box order and pin limits pass
 - [ ] The change graph shows only the intended connections
+- [ ] New and moved wires follow the sub's wire channels, with no long diagonals
 - [ ] Circuit logic agrees across many shuffled update orders
 - [ ] Bot routes checked, if waypoints or doors changed
 - [ ] Played in game, with what was seen written down
