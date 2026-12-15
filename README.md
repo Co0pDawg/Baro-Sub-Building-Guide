@@ -42,7 +42,7 @@ A `.sub` is gzip-compressed XML, so every change can be a small script with a be
 
 **Structure.** The root `<Submarine>` holds top-level `Item`, `Structure`, `Hull`, `Gap`, `WayPoint` and `LinkedSubmarine` elements, each with a unique `ID`.
 
-- IDs are 16-bit. 65532 and up are reserved, and entities the game spawns take IDs counting down from 65531, so keep yours well below about 65,000.
+- IDs are 16-bit. The game reserves the last few, and each submarine it loads takes one counting down from 65532, so keep yours well below about 65,000.
 - The game renumbers IDs on every load and save: it closes gaps and keeps their order, and a duplicate ID stops the load. That is why scripts must find things by content, and why the integrity check matters.
 - Entities point at each other by ID in `linked`, an `ItemContainer`'s `contained` (slots split by `,`, stacked items by `;`), connection `<link w="wire id">` elements, and waypoint `linkedtoN`, `ladders` and `gap`.
 - A contained item is an ordinary top-level `Item`: only its container's `contained` list says where it is.
@@ -66,7 +66,7 @@ The game loads a sub that breaks these rules without a visible error (at most a 
 
 | Rule | What goes wrong |
 | --- | --- |
-| A pin holds at most 5 wires by default, and some fewer (a reactor's `power_out` takes 1). Read `maxwires` from the item's prefab. | Extra wires are dropped on load, silently. |
+| A pin holds at most 5 wires by default, some fewer (a reactor's `power_out` takes 1) and some more (the `power` pin of a docking port or docking hatch takes 6, of which players can wire 5). Read `maxwires` from the item's prefab. | Extra wires are dropped on load, silently. |
 | Power flows only from an output to an input, unless a junction box or docking port sits between. | A wire joining two inputs, or two outputs, carries nothing. |
 | Inside a circuit box's XML, every component element must come before every wire element. | Wires listed before their components are dropped on load. |
 | A circuit box's `backingitemid` is a `slot,stack` pair in the box's own component or wire container, not an entity ID. | Treating it as an ID corrupts the box. |
