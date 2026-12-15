@@ -122,7 +122,7 @@ Bots don't see your sub; they follow its waypoints and the containers' and rooms
 
 ## Additions to ask your agent for
 
-These are features and fixes from subs I've modified, a few of which came with the original sub: [DA(V) Knuckle Sandwich](https://steamcommunity.com/sharedfiles/filedetails/?id=3855047566), [The Plague Rat](https://github.com/Co0pDawg/Baro-The-Plague-Rat) and [Gladius](https://github.com/Co0pDawg/Baro-Gladius). Most fit any sub. Pick one, tell the agent which rooms and devices it applies to, and add them one at a time so each gets its own play-test. None of them needs Lua.
+These are features and fixes from subs I've modified, a few of which came with the original sub: [DA(V) Knuckle Sandwich](https://steamcommunity.com/sharedfiles/filedetails/?id=3855047566), [The Plague Rat](https://github.com/Co0pDawg/Baro-The-Plague-Rat) and [Gladius](https://github.com/Co0pDawg/Baro-Gladius). The first is based on a Home & Harbor sub by FakeFish and Undertow Games, the other two on subs by Doge the biologist. Most fit any sub. Pick one, tell the agent which rooms and devices it applies to, and add them one at a time so each gets its own play-test. None of them needs Lua.
 
 Numbers such as 95% or 2 s worked on those subs. Treat them as starting points. Most of the Knuckle Sandwich features have been played in single player, the Gladius fixes haven't been tested in game yet, and nothing here has been tested in multiplayer.
 
